@@ -1,0 +1,8 @@
+workflow-aggregator
+git
+ssh-agent
+ssh-slaves
+junit
+configuration-as-code
+pipeline-stage-view
+job-dsl

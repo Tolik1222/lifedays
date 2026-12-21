@@ -1,0 +1,58 @@
+services:
+  jenkins-controller:
+    build:
+      context: ./docker/jenkins-controller
+    container_name: jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      - JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD:-admin123}
+      - GIT_REPO_URL=${GIT_REPO_URL:-/workspace/lifedays-repo}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./docker/.keys:/var/jenkins_home/keys:ro
+      - .:/workspace/lifedays-repo:ro
+    networks:
+      lifedays-net:
+        ipv4_address: 192.168.56.101
+    depends_on:
+      - jenkins-agent
+      - deploy-server
+
+  jenkins-agent:
+    build:
+      context: ./docker/jenkins-agent
+    container_name: jenkins-agent
+    restart: unless-stopped
+    volumes:
+      - ./docker/.keys:/keys:ro
+      - .:/workspace/lifedays-repo:ro
+    networks:
+      lifedays-net:
+        ipv4_address: 192.168.56.102
+
+  deploy-server:
+    build:
+      context: .
+      dockerfile: docker/deploy-server/Dockerfile
+    container_name: deploy-server
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./docker/.keys:/keys:ro
+    networks:
+      lifedays-net:
+        ipv4_address: 192.168.56.104
+
+volumes:
+  jenkins_home:
+
+networks:
+  lifedays-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.56.0/24

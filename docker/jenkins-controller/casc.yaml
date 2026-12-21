@@ -1,0 +1,71 @@
+jenkins:
+  systemMessage: "LifeDays CI/CD — Jenkins Controller (Dispatcher)"
+  numExecutors: 0
+  mode: EXCLUSIVE
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD:-admin123}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: "agent-linux-python"
+        remoteFS: "/home/jenkins"
+        numExecutors: 2
+        labelString: "linux-python"
+        mode: NORMAL
+        launcher:
+          ssh:
+            host: "192.168.56.102"
+            port: 22
+            credentialsId: "agent-ssh"
+            sshHostKeyVerificationStrategy: "nonVerifyingKeyVerificationStrategy"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              scope: GLOBAL
+              id: "agent-ssh"
+              username: "jenkins"
+              description: "SSH key for Jenkins Agent (linux-python)"
+              privateKeySource:
+                directEntry:
+                  privateKey: "${readFile:/var/jenkins_home/keys/agent_id_ed25519}"
+          - basicSSHUserPrivateKey:
+              scope: GLOBAL
+              id: "deploy-ssh"
+              username: "deploy"
+              description: "SSH key for Deployment Server (192.168.56.104)"
+              privateKeySource:
+                directEntry:
+                  privateKey: "${readFile:/var/jenkins_home/keys/deploy_id_ed25519}"
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+jobs:
+  - script: >
+      pipelineJob('lifedays-ci-cd') {
+        displayName('LifeDays CI/CD Pipeline')
+        description('Automated build, test, package, deploy, and smoke test for LifeDays')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('${GIT_REPO_URL:-/workspace/lifedays-repo}')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
