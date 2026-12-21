@@ -8,3 +8,4 @@ if [[ -f /keys/agent_id_ed25519.pub ]]; then
 fi
 
 exec /usr/sbin/sshd -D
+

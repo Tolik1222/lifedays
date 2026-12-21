@@ -10,7 +10,7 @@ if [[ "$SERVICE" != "lifedays.service" ]]; then
     exit 1
 fi
 
-PID_FILE="/var/run/lifedays-gunicorn.pid"
+PID_FILE="/var/log/lifedays/gunicorn.pid"
 LOG_FILE="/var/log/lifedays/gunicorn.log"
 
 stop_service() {
@@ -33,7 +33,7 @@ start_service() {
         echo "/opt/lifedays/current does not exist" >&2
         exit 1
     fi
-    su -s /bin/bash deploy -c "cd /opt/lifedays/current && setsid /opt/lifedays/current/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --pid $PID_FILE app:app >> $LOG_FILE 2>&1 < /dev/null &"
+    su -s /bin/bash deploy -c "cd /opt/lifedays/current && /opt/lifedays/current/.venv/bin/gunicorn --daemon --workers 2 --bind 127.0.0.1:8000 --pid $PID_FILE --error-logfile $LOG_FILE --access-logfile - app:app"
     for _ in $(seq 1 20); do
         if [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
             exit 0
@@ -60,3 +60,4 @@ case "$ACTION" in
         exit 1
         ;;
 esac
+

@@ -9,3 +9,4 @@ fi
 
 nginx
 exec /usr/sbin/sshd -D
+

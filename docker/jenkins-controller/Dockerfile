@@ -7,4 +7,4 @@ COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
 RUN jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt
 
 COPY casc.yaml /var/jenkins_home/casc.yaml
-RUN git config --system --add safe.directory '*'
+RUN git config --global --add safe.directory '*'

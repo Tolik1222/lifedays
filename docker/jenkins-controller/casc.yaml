@@ -36,7 +36,7 @@ credentials:
               description: "SSH key for Jenkins Agent (linux-python)"
               privateKeySource:
                 directEntry:
-                  privateKey: "${readFile:/var/jenkins_home/keys/agent_id_ed25519}"
+                  privateKey: "${agent_id_ed25519}"
           - basicSSHUserPrivateKey:
               scope: GLOBAL
               id: "deploy-ssh"
@@ -44,7 +44,7 @@ credentials:
               description: "SSH key for Deployment Server (192.168.56.104)"
               privateKeySource:
                 directEntry:
-                  privateKey: "${readFile:/var/jenkins_home/keys/deploy_id_ed25519}"
+                  privateKey: "${deploy_id_ed25519}"
 
 unclassified:
   location:
@@ -69,3 +69,4 @@ jobs:
           }
         }
       }
+

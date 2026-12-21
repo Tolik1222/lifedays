@@ -8,10 +8,14 @@ services:
       - "8080:8080"
       - "50000:50000"
     environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
       - JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD:-admin123}
       - GIT_REPO_URL=${GIT_REPO_URL:-/workspace/lifedays-repo}
+      - SECRETS=/var/jenkins_home/keys
+      - CASC_JENKINS_CONFIG=/etc/jenkins/casc.yaml
     volumes:
       - jenkins_home:/var/jenkins_home
+      - ./docker/jenkins-controller/casc.yaml:/etc/jenkins/casc.yaml:ro
       - ./docker/.keys:/var/jenkins_home/keys:ro
       - .:/workspace/lifedays-repo:ro
     networks:
@@ -56,3 +60,4 @@ networks:
     ipam:
       config:
         - subnet: 192.168.56.0/24
+

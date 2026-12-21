@@ -1,5 +1,7 @@
 # LifeDays — навчальний CI/CD
 
+> Детальний покроковий звіт із налаштування Jenkins Controller, Agent, Deployment Server та скріншотами виконання пайплайну дивіться у файлі [REPORT.md](REPORT.md).
+
 Python 3.12, Flask, Gunicorn, Nginx, Jenkins. Інструкції налаштування чотирьох ВМ наведено в супровідному посібнику.
 
 Локальний запуск:
